@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AfKeyboardSwitcher.Core/AfKeyboardSwitcher.Core.csproj" />
+    <Project Path="src/AfKeyboardSwitcher/AfKeyboardSwitcher.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AfKeyboardSwitcher.Core.Tests/AfKeyboardSwitcher.Core.Tests.csproj" />
+    <Project Path="tests/AfKeyboardSwitcher.EndToEnd/AfKeyboardSwitcher.EndToEnd.csproj" />
   </Folder>
 </Solution>
