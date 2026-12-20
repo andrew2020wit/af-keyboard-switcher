@@ -14,6 +14,9 @@ text and press Ctrl+C+C (hold Ctrl, press C twice):
 
 Nothing happens when no text is selected.
 
+Repository: https://github.com/andrew2020wit/af-keyboard-switcher
+License: MIT (`LICENSE`, also put in the release archive). Use only dependencies with compatible licenses.
+
 ## Behaviour rules
 
 - The source layout is the current one. Characters that it cannot type are kept.
@@ -35,6 +38,7 @@ Nothing happens when no text is selected.
 - `src/AfKeyboardSwitcher/UI` — tray icon (Windows Forms), settings window (WPF), start with Windows.
 - `tests/AfKeyboardSwitcher.Core.Tests` — xUnit tests of the core.
 - `tests/AfKeyboardSwitcher.EndToEnd` — a program that presses real keys in its own window and checks the result.
+- `scripts/package-windows.ps1` — the release archive; `.github/workflows` — CI and releases.
 
 ## How the Windows part works
 
@@ -66,8 +70,19 @@ Requires the .NET 10 SDK.
 
 Warnings are errors (`Directory.Build.props`). Run the tests after changing code; add tests for new core logic.
 
+## Versioning and releases
+
+- The version is `<Version>` in `Directory.Build.props`.
+- After every code change, increment the build number (the last number of the version) in the same commit.
+  Documentation, tests and workflows do not bump it.
+- Each time the version changes, tell the user the new value in chat.
+- Do not create tags by hand. When `master` is pushed with a version that has no tag yet, the Release workflow runs the
+  tests, adds the tag `v<version>` to the pushed commit and publishes the archive in GitHub Releases. With a version
+  that is already tagged it does nothing.
+
 ## Conventions
 
 - Code, comments, documentation, UI strings and commit messages are in English.
 - Never log or store the text the user selects or the contents of the clipboard.
-- Commit logically complete changes. Do not credit an agent in commit messages. Do not push.
+- Commit logically complete changes. Do not credit an agent in commit messages.
+- Never push and never suggest pushing; push only on an explicit request.

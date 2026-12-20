@@ -2,6 +2,11 @@
 
 A small Windows 11 application that fixes text typed in the wrong keyboard layout.
 
+## Download
+
+Builds are published in [Releases](https://github.com/andrew2020wit/af-keyboard-switcher/releases). They are portable:
+unpack the archive and run `AfKeyboardSwitcher.exe`.
+
 ## Usage
 
 Select the text and press **Ctrl+C+C**: hold Ctrl and press C twice.
@@ -39,3 +44,10 @@ dotnet publish src/AfKeyboardSwitcher -r win-x64 -o dist
 ```
 
 The result is `dist/AfKeyboardSwitcher.exe`, it needs no installed .NET.
+
+Release: change `<Version>` in `Directory.Build.props`. When the new version is pushed to `master`, GitHub Actions runs
+the tests, adds the tag `v<version>` and publishes the build in GitHub Releases.
+
+## License
+
+[MIT](LICENSE)
