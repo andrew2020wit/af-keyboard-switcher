@@ -83,6 +83,8 @@ Warnings are errors (`Directory.Build.props`). Run the tests after changing code
 ## Conventions
 
 - Code, comments, documentation, UI strings and commit messages are in English.
+- The documentation must not promise any warranty or guarantee from the developer (see the disclaimer in `README.md`):
+  describe behaviour and goals, not guarantees.
 - Never log or store the text the user selects or the contents of the clipboard.
 - Commit logically complete changes. Do not credit an agent in commit messages.
 - Never push and never suggest pushing; push only on an explicit request.
