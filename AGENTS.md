@@ -19,6 +19,7 @@ Nothing happens when no text is selected.
 - The source layout is the current one. Characters that it cannot type are kept.
 - A combination has to match the whole selected text; the case is significant.
 - The clipboard gets back what it held before the first Ctrl+C.
+- A read-only text stays in the clipboard, as after a usual Ctrl+C, and the layout is not switched.
 - The time between the two presses of C is a setting, 500 ms by default.
 - Only Windows 11 is supported. Do not add abstractions for other systems.
 - Do not implement new features without the user's approval.
@@ -27,7 +28,30 @@ Nothing happens when no text is selected.
 
 - `src/AfKeyboardSwitcher.Core` — logic without Windows API and UI: layout conversion, combinations, double press
   detection, the settings file. Everything that can be unit tested belongs here.
+- `src/AfKeyboardSwitcher/Native` — Windows API (CsWin32, the functions are listed in `NativeMethods.txt`): keyboard
+  hook, simulated input, clipboard, keyboard layouts.
+- `src/AfKeyboardSwitcher/Switching` — `SwitchWindow` runs the whole replacement, `SwitchEngine` connects it with the
+  hook.
+- `src/AfKeyboardSwitcher/UI` — tray icon (Windows Forms), settings window (WPF), start with Windows.
 - `tests/AfKeyboardSwitcher.Core.Tests` — xUnit tests of the core.
+- `tests/AfKeyboardSwitcher.EndToEnd` — a program that presses real keys in its own window and checks the result.
+
+## How the Windows part works
+
+- Three threads: the UI, the hook, the hidden `SwitchWindow`. Every key of the system waits for the hook callback, so
+  nothing slow is allowed there.
+- The first Ctrl+C always goes to the application. The second one is swallowed only when the clipboard has changed
+  after the first; otherwise the application gets it too (console programs may wait for two of them).
+- A changed clipboard sequence number means that there was a selection. Editors that copy the whole line without a
+  selection are recognized by their clipboard formats (`IsWholeLineCopy`).
+- The new text is put in the clipboard with delayed rendering: `WM_RENDERFORMAT` tells that it is being pasted, its
+  absence tells that the text is read-only.
+- The clipboard snapshot is taken by a timer after each change, later than the hotkey could come. Contents marked as
+  private by password managers are never read into it.
+- `GetKeyboardLayoutList` does not return the layouts in the order in which Windows switches them; `LayoutOrder`
+  restores it from the registry.
+- The pasted text is selected with Shift+Left, so it does not work in terminals.
+- Windows does not let the application work in windows of programs run as administrator.
 
 ## Build and test
 
@@ -35,6 +59,10 @@ Requires the .NET 10 SDK.
 
 - `dotnet build`
 - `dotnet test`
+- `dotnet publish src/AfKeyboardSwitcher -r win-x64 -o dist` — one self-contained executable.
+- End-to-end test, after a change in `Native` or `Switching`: `dotnet run --project tests/AfKeyboardSwitcher.EndToEnd --
+  <path of AfKeyboardSwitcher.exe>`. It needs the English, Russian and Ukrainian layouts and the default settings, and
+  takes the keyboard focus for about a minute. Warn the user before running it.
 
 Warnings are errors (`Directory.Build.props`). Run the tests after changing code; add tests for new core logic.
 
