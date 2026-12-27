@@ -19,20 +19,14 @@ internal static class InputSender
         Key(VIRTUAL_KEY.VK_LCONTROL, isDown: false),
     ]);
 
-    /// <summary>Extends the selection to the left by a number of characters.</summary>
-    public static void SelectLeft(int count)
-    {
-        var inputs = new List<INPUT>(count * 2 + 2) { Key(VIRTUAL_KEY.VK_LSHIFT, isDown: true) };
-
-        for (var i = 0; i < count; i++)
-        {
-            inputs.Add(Key(VIRTUAL_KEY.VK_LEFT, isDown: true));
-            inputs.Add(Key(VIRTUAL_KEY.VK_LEFT, isDown: false));
-        }
-
-        inputs.Add(Key(VIRTUAL_KEY.VK_LSHIFT, isDown: false));
-        Send([.. inputs]);
-    }
+    /// <summary>Selects a number of characters before the caret and leaves the caret at the end of them.</summary>
+    public static void SelectBeforeCaret(int count) => Send(
+    [
+        .. Press(VIRTUAL_KEY.VK_LEFT, count),
+        Key(VIRTUAL_KEY.VK_LSHIFT, isDown: true),
+        .. Press(VIRTUAL_KEY.VK_RIGHT, count),
+        Key(VIRTUAL_KEY.VK_LSHIFT, isDown: false),
+    ]);
 
     public static void SetKey(VIRTUAL_KEY key, bool isDown) => Send([Key(key, isDown)]);
 
@@ -41,12 +35,15 @@ internal static class InputSender
             .Where(key => PInvoke.GetAsyncKeyState((int)key) < 0)
             .Select(key => Key(key, isDown: false));
 
+    private static IEnumerable<INPUT> Press(VIRTUAL_KEY key, int count) =>
+        Enumerable.Range(0, count).SelectMany(_ => new[] { Key(key, isDown: true), Key(key, isDown: false) });
+
     private static INPUT Key(VIRTUAL_KEY key, bool isDown)
     {
         var flags = isDown ? 0 : KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP;
 
         // Without this flag the arrow is the numeric keypad one, and Shift+arrow does not select.
-        if (key is VIRTUAL_KEY.VK_LEFT or VIRTUAL_KEY.VK_RCONTROL)
+        if (key is VIRTUAL_KEY.VK_LEFT or VIRTUAL_KEY.VK_RIGHT or VIRTUAL_KEY.VK_RCONTROL)
         {
             flags |= KEYBD_EVENT_FLAGS.KEYEVENTF_EXTENDEDKEY;
         }
@@ -60,6 +57,7 @@ internal static class InputSender
                 VIRTUAL_KEY.VK_LCONTROL or VIRTUAL_KEY.VK_RCONTROL => 0x1D,
                 VIRTUAL_KEY.VK_LSHIFT => 0x2A,
                 VIRTUAL_KEY.VK_LEFT => 0x4B,
+                VIRTUAL_KEY.VK_RIGHT => 0x4D,
                 VIRTUAL_KEY.VK_V => 0x2F,
                 _ => 0,
             },

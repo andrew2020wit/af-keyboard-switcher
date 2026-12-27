@@ -7,9 +7,12 @@ internal static partial class Keyboard
 {
     public const byte Control = 0xA2;
     public const byte C = 0x43;
+    public const byte Shift = 0xA0;
+    public const byte Left = 0x25;
 
     private const byte Alt = 0xA4;
     private const byte F24 = 0x87;
+    private const uint Extended = 1;
     private const uint KeyUp = 2;
 
     public static void Down(byte key) => Send(key, 0);
@@ -31,7 +34,12 @@ internal static partial class Keyboard
         Send(Alt, KeyUp);
     }
 
-    private static void Send(byte key, uint flags) => keybd_event(key, (byte)MapVirtualKeyW(key, 0), flags, 0);
+    private static void Send(byte key, uint flags)
+    {
+        // Otherwise it is the arrow of the numeric keypad, and Shift with it does not select.
+        var extended = key == Left ? Extended : 0;
+        keybd_event(key, (byte)MapVirtualKeyW(key, 0), flags | extended, 0);
+    }
 
     [LibraryImport("user32.dll")]
     private static partial void keybd_event(byte key, byte scanCode, uint flags, nuint extraInfo);

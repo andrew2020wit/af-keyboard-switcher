@@ -27,8 +27,8 @@ internal sealed class SwitchWindow : System.Windows.Forms.NativeWindow
     private const int AfterPasteDelayMs = 60;
     private const int AfterSelectionDelayMs = 60;
 
-    /// <summary>A thread keeps up to 10 000 input messages, each character needs two of them.</summary>
-    private const int MaxSelectionLength = 4000;
+    /// <summary>A thread keeps up to 10 000 input messages, each character needs four of them.</summary>
+    private const int MaxSelectionLength = 2000;
 
     private readonly KeyboardLayouts _layouts = new();
     private readonly ClipboardAccess _clipboard;
@@ -180,9 +180,10 @@ internal sealed class SwitchWindow : System.Windows.Forms.NativeWindow
         if (newLayout is { } layout)
         {
             KeyboardLayouts.Switch(target, layout);
-        }
 
-        SelectPasted(newText);
+            // Selected for the next press of the hotkey. A combination is final: the caret just stays after it.
+            SelectPasted(newText);
+        }
 
         // When the previous contents are unknown, the clipboard keeps the new text.
         RestoreClipboard(previous ?? ClipboardAccess.CreateTextSnapshot(newText));
@@ -225,7 +226,7 @@ internal sealed class SwitchWindow : System.Windows.Forms.NativeWindow
 
         if (length is > 0 and <= MaxSelectionLength)
         {
-            InputSender.SelectLeft(length);
+            InputSender.SelectBeforeCaret(length);
             Wait(AfterSelectionDelayMs);
         }
     }

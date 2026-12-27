@@ -41,6 +41,7 @@ internal sealed class TestForm : Form
             ("cycles while Ctrl is held", CycleWithHeldControl),
             ("replaces a part of the text", ReplacePart),
             ("selects several lines", ReplaceLines),
+            ("leaves the caret at the end of the selection", KeepCaretAtEnd),
             ("replaces a combination and keeps the layout", ReplaceCombinations),
             ("does nothing without a selection", IgnoreNoSelection),
             ("does nothing after a single Ctrl+C", IgnoreSinglePress),
@@ -111,6 +112,21 @@ internal sealed class TestForm : Form
         await Expect("abc Например def", "Например", Russian);
     }
 
+    private async Task KeepCaretAtEnd()
+    {
+        await Prepare("abc Yfghbvth def", English, 4, 8);
+        await PressHotkey();
+        await Expect("abc Например def", "Например", Russian);
+        await ExpectClipboard(OldClipboard);
+
+        // Shift+Left moves the end of the selection where the caret is.
+        Keyboard.Down(Keyboard.Shift);
+        Keyboard.Down(Keyboard.Left);
+        Keyboard.Up(Keyboard.Left);
+        Keyboard.Up(Keyboard.Shift);
+        await Expect("abc Например def", "Наприме", Russian);
+    }
+
     private async Task ReplaceLines()
     {
         await Prepare("Ghbdtn/\r\nRfr ltkf&", English);
@@ -122,12 +138,15 @@ internal sealed class TestForm : Form
     {
         await Prepare("№№", Russian);
         await PressHotkey();
-        await Expect("##", "##", Russian);
+        await Expect("##", "", Russian);
         await ExpectClipboard(OldClipboard);
+        await ExpectCaret(2);
 
         await Prepare("a =Ю b", Russian, 2, 2);
         await PressHotkey();
-        await Expect("a => b", "=>", Russian);
+        await Expect("a => b", "", Russian);
+        await ExpectClipboard(OldClipboard);
+        await ExpectCaret(4);
     }
 
     private async Task IgnoreNoSelection()
@@ -227,6 +246,10 @@ internal sealed class TestForm : Form
         var expected = $"text \"{text}\", selected \"{selection}\", layout {language:X4}";
         await Until(() => Actual() == expected, () => $"expected {expected}; got {Actual()}");
     }
+
+    /// <summary>Only for a text without a selection.</summary>
+    private Task ExpectCaret(int position) =>
+        Until(() => _target.SelectionStart == position, () => $"the caret is at {_target.SelectionStart}");
 
     private static Task ExpectClipboard(string text) =>
         Until(() => Clipboard.GetText() == text, () => $"the clipboard has \"{Clipboard.GetText()}\"");

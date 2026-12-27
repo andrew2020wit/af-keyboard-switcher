@@ -8,9 +8,10 @@ AF Keyboard Switcher — a Windows 11 tray application that fixes text typed in 
 text and press Ctrl+C+C (hold Ctrl, press C twice):
 
 1. If the whole selected text equals a combination from the settings (`№№` → `##`), it is replaced and the keyboard
-   layout stays the same.
+   layout stays the same. The new text is not selected, the caret stays after it.
 2. Otherwise the text is retyped in the next keyboard layout (`Yfghbvth` → `Например`) and that layout is switched on.
-3. The new text is selected again, so the hotkey can be repeated for the third layout.
+3. The text retyped in another layout is selected again with the caret at its end, so the hotkey can be repeated for the
+   third layout.
 
 Nothing happens when no text is selected.
 
@@ -54,7 +55,8 @@ License: MIT (`LICENSE`, also put in the release archive). Use only dependencies
   private by password managers are never read into it.
 - `GetKeyboardLayoutList` does not return the layouts in the order in which Windows switches them; `LayoutOrder`
   restores it from the registry.
-- The pasted text is selected with Shift+Left, so it does not work in terminals.
+- The pasted text is selected with Left and then Shift+Right, which leaves the caret at the end. It does not work in
+  terminals.
 - Windows does not let the application work in windows of programs run as administrator.
 
 ## Build and test
